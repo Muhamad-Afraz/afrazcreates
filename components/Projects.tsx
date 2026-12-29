@@ -252,15 +252,22 @@ export default function Projects({
       track.style.transform = "none";
       const trackRect = track.getBoundingClientRect();
       const last = track.lastElementChild as HTMLElement | null;
+      const viewportW = scroller.clientWidth || window.innerWidth;
       shiftX = 0;
       if (last) {
         const rect = last.getBoundingClientRect();
-        shiftX = Math.max(0, Math.round(rect.right - trackRect.left - window.innerWidth));
+        shiftX = Math.max(0, Math.round(rect.right - trackRect.left - viewportW));
       }
       track.style.transform = prevTransform;
 
+      // Use the sticky stage's actual height (svh on phones) rather than
+      // window.innerHeight (lvh when the URL bar is hidden), so the pinned
+      // scroll distance never leaves a dead gap on mobile.
+      const viewportH = wrap.querySelector<HTMLElement>(".pc-stage")?.clientHeight
+        || scroller.clientHeight
+        || window.innerHeight;
       maxX = shiftX + HOLD_PX;
-      wrap.style.height = `${Math.round(window.innerHeight + maxX)}px`;
+      wrap.style.height = `${Math.round(viewportH + maxX)}px`;
 
       start = 0;
       let node: HTMLElement | null = wrap;
@@ -325,7 +332,13 @@ export default function Projects({
       <div ref={wrapRef}>
         <div className="pc-stage sticky top-0 flex h-svh flex-col justify-center overflow-hidden pt-14 pb-6 sm:pt-36 sm:pb-8">
           <header className="mx-auto w-full max-w-6xl px-6">
-            <SectionHeading index="04" label="Things I've built" title="Featured" highlight="Projects" />
+            <SectionHeading
+              index="04"
+              label="Things I've built"
+              title="Featured"
+              highlight="Projects"
+              compact
+            />
           </header>
 
           <div
@@ -348,7 +361,7 @@ export default function Projects({
             <ViewAllCard className="min-h-[300px] w-[min(72vw,320px)] py-10 sm:h-[56svh] sm:min-h-[420px] sm:py-0 lg:w-[420px]" />
           </div>
 
-          <div className="mx-auto mt-6 flex w-full max-w-6xl items-center gap-5 px-6 sm:mt-12">
+          <div className="pc-progress mx-auto mt-3 flex w-full max-w-6xl items-center gap-4 px-6 sm:mt-12 sm:gap-5">
             <span className="shrink-0 font-mono text-xs tracking-[0.25em] text-slate-500">
               <span ref={countRef}>01</span> / {String(TOTAL_PANELS).padStart(2, "0")}
             </span>

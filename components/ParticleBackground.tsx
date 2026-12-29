@@ -18,8 +18,16 @@ const REPEL_RADIUS = 140;
 const REPEL_RADIUS_SQ = REPEL_RADIUS * REPEL_RADIUS;
 const MAX_PARTICLES = 55;
 
-export default function ParticleBackground() {
+export default function ParticleBackground({ paused = false }: { paused?: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const pausedRef = useRef(paused);
+  const loopControlRef = useRef<{ start: () => void; stop: () => void } | null>(null);
+
+  useEffect(() => {
+    pausedRef.current = paused;
+    if (paused) loopControlRef.current?.stop();
+    else loopControlRef.current?.start();
+  }, [paused]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -33,7 +41,8 @@ export default function ParticleBackground() {
     let raf = 0;
     let running = false;
     const mouse = { x: -9999, y: -9999 };
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const coarse = window.matchMedia("(pointer: coarse)").matches;
+    const dpr = Math.min(window.devicePixelRatio || 1, coarse ? 1 : 1.5);
     const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     const resize = () => {
@@ -45,7 +54,10 @@ export default function ParticleBackground() {
       canvas.style.height = `${height}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      const count = Math.min(MAX_PARTICLES, Math.floor((width * height) / 16000));
+      const count = Math.min(
+        coarse ? 28 : MAX_PARTICLES,
+        Math.floor((width * height) / (coarse ? 26000 : 16000)),
+      );
       particles = Array.from({ length: count }, () => ({
         x: Math.random() * width,
         y: Math.random() * height,
@@ -123,7 +135,7 @@ export default function ParticleBackground() {
     };
 
     const startLoop = () => {
-      if (running || prefersReduced) return;
+      if (running || prefersReduced || pausedRef.current) return;
       running = true;
       raf = requestAnimationFrame(loop);
     };
@@ -131,8 +143,9 @@ export default function ParticleBackground() {
       running = false;
       cancelAnimationFrame(raf);
     };
+    loopControlRef.current = { start: startLoop, stop: stopLoop };
     const onVisibility = () => {
-      if (document.hidden) stopLoop();
+      if (document.hidden || pausedRef.current) stopLoop();
       else startLoop();
     };
 
@@ -158,6 +171,7 @@ export default function ParticleBackground() {
     }
 
     return () => {
+      loopControlRef.current = null;
       stopLoop();
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("resize", resize);

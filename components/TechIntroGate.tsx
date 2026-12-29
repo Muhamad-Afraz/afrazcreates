@@ -1,6 +1,12 @@
 "use client";
 
-import { useRef, useState, type ReactNode, type RefObject } from "react";
+import {
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+  type RefObject,
+} from "react";
 import Image from "next/image";
 import {
   motion,
@@ -14,6 +20,23 @@ import {
 export const TECH_REVEAL_RATIO = 0.93;
 
 export const TECH_FLIP_IMAGE = "/images/tech-flip-back.png";
+export const TECH_FLIP_MOBILE_IMAGE = "/images/tech-flip-back-mobile.png";
+
+const MOBILE_QUERY = "(max-width: 639.98px)";
+
+function subscribeMobile(onChange: () => void) {
+  const mq = window.matchMedia(MOBILE_QUERY);
+  mq.addEventListener("change", onChange);
+  return () => mq.removeEventListener("change", onChange);
+}
+
+function getMobileSnapshot() {
+  return window.matchMedia(MOBILE_QUERY).matches;
+}
+
+function getServerMobileSnapshot() {
+  return false;
+}
 
 function Bracket({
   className,
@@ -88,6 +111,12 @@ export default function TechIntroGate({
 }) {
   const gateRef = useRef<HTMLDivElement>(null);
   const reducedMotion = useReducedMotion();
+  const isMobile = useSyncExternalStore(
+    subscribeMobile,
+    getMobileSnapshot,
+    getServerMobileSnapshot,
+  );
+  const flipImage = isMobile ? TECH_FLIP_MOBILE_IMAGE : TECH_FLIP_IMAGE;
   const [sheetBlocking, setSheetBlocking] = useState(true);
   const [sheetGone, setSheetGone] = useState(false);
   const [faceFlipped, setFaceFlipped] = useState(false);
@@ -147,6 +176,8 @@ export default function TechIntroGate({
 
   return (
     <div ref={gateRef} id="tech-gate" className="relative h-[330vh]">
+      <link rel="preload" as="image" href={TECH_FLIP_MOBILE_IMAGE} media={MOBILE_QUERY} />
+      <link rel="preload" as="image" href={TECH_FLIP_IMAGE} media="(min-width: 640px)" />
       <div className="sticky top-0 h-dvh overflow-hidden">
         <div className="absolute inset-0 z-0">{children}</div>
 
@@ -180,11 +211,11 @@ export default function TechIntroGate({
               style={{ opacity: faceFlipped ? 1 : 0 }}
             >
               <Image
-                src={TECH_FLIP_IMAGE}
+                src={flipImage}
                 alt=""
                 fill
                 sizes="100vw"
-                priority
+                unoptimized
                 draggable={false}
                 className="select-none object-cover [transform:scaleX(-1)]"
               />

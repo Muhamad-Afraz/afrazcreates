@@ -111,7 +111,7 @@ export default function Home() {
 
     let rafId = 0;
     const raf = (time: number) => {
-      lenis.raf(time);
+      if (!document.hidden) lenis.raf(time);
       rafId = requestAnimationFrame(raf);
     };
     rafId = requestAnimationFrame(raf);
@@ -195,7 +195,9 @@ export default function Home() {
       setNavHidden(current === "technologies");
     };
 
-    const SNAP_IDLE_MS = 160;
+    // On touch screens, give finger momentum longer to settle before
+    // snapping to the tech gate stops so it doesn't fight the scroll.
+    const SNAP_IDLE_MS = window.matchMedia("(pointer: coarse)").matches ? 260 : 160;
     const SNAP_DURATION = 0.65;
 
     let snapTimer = 0;

@@ -103,7 +103,11 @@ export default function HeroField() {
 
   return (
     <div className="pointer-events-none fixed inset-0 z-0" aria-hidden="true">
-      {mode === "webgl" ? <ShaderField paused={paused} /> : <ParticleBackground />}
+      {mode === "webgl" ? (
+        <ShaderField paused={paused} />
+      ) : (
+        <ParticleBackground paused={paused} />
+      )}
     </div>
   );
 }

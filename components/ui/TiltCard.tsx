@@ -6,6 +6,7 @@ import {
   useContext,
   useEffect,
   useRef,
+  useSyncExternalStore,
 } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import {
@@ -27,6 +28,20 @@ const TiltValuesContext = createContext<TiltValues | null>(null);
 
 export function useTiltValues(): TiltValues | null {
   return useContext(TiltValuesContext);
+}
+
+function subscribeCoarsePointer(onChange: () => void) {
+  const mq = window.matchMedia("(pointer: coarse)");
+  mq.addEventListener("change", onChange);
+  return () => mq.removeEventListener("change", onChange);
+}
+
+function getCoarsePointer() {
+  return window.matchMedia("(pointer: coarse)").matches;
+}
+
+function getServerCoarsePointer() {
+  return false;
 }
 
 type TiltCardProps = {
@@ -84,6 +99,15 @@ export default function TiltCard({
   const rafRef = useRef(0);
   const visible = useRef(false);
   const reduced = useReducedMotion();
+  const coarsePointer = useSyncExternalStore(
+    subscribeCoarsePointer,
+    getCoarsePointer,
+    getServerCoarsePointer,
+  );
+  // Touch devices have no hover pointer to track, so keep cards static
+  // instead of running a per-card rAF + getBoundingClientRect loop on
+  // every frame while scrolling.
+  const isStatic = Boolean(reduced) || coarsePointer;
 
   const px = useMotionValue(0.5);
   const py = useMotionValue(0.5);
@@ -106,7 +130,7 @@ export default function TiltCard({
   // the card's live viewport position, so plain scrolling animates it too.
   const sync = useCallback(() => {
     const el = ref.current;
-    if (!el || reduced) return;
+    if (!el || isStatic) return;
     const rect = el.getBoundingClientRect();
     if (rect.width === 0 || rect.height === 0) return;
 
@@ -125,7 +149,7 @@ export default function TiltCard({
       px.set(0.5);
       py.set(clamp01(1 - centerY / window.innerHeight));
     }
-  }, [px, py, reduced]);
+  }, [px, py, isStatic]);
 
   const stop = useCallback(() => {
     if (rafRef.current) {
@@ -135,16 +159,16 @@ export default function TiltCard({
   }, []);
 
   const start = useCallback(() => {
-    if (rafRef.current || reduced) return;
+    if (rafRef.current || isStatic) return;
     const loop = () => {
       sync();
       rafRef.current = requestAnimationFrame(loop);
     };
     rafRef.current = requestAnimationFrame(loop);
-  }, [reduced, sync]);
+  }, [isStatic, sync]);
 
   useEffect(() => {
-    if (reduced) {
+    if (isStatic) {
       px.set(0.5);
       py.set(0.5);
       return;
@@ -179,7 +203,7 @@ export default function TiltCard({
       unsubscribe();
       stop();
     };
-  }, [px, py, reduced, start, stop, sync]);
+  }, [px, py, isStatic, start, stop, sync]);
 
   return (
     <motion.div
