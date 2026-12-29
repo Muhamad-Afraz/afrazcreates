@@ -7,12 +7,16 @@ import About from "@/components/About";
 import TechIntroGate, { TECH_REVEAL_RATIO } from "@/components/TechIntroGate";
 import Technologies from "@/components/Technologies";
 import Projects from "@/components/Projects";
+import BehindTheBuild from "@/components/BehindTheBuild";
 import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
+import CommandPalette from "@/components/CommandPalette";
+import SystemHUD from "@/components/SystemHUD";
+import EasterEggs from "@/components/EasterEggs";
 import ScrollProgress from "@/components/ScrollProgress";
 
-const SECTION_IDS = ["about", "projects", "contact"] as const;
+const SECTION_IDS = ["about", "projects", "build", "contact"] as const;
 
 const getOffsetTopWithin = (container: HTMLElement, el: HTMLElement) => {
   let total = 0;
@@ -30,6 +34,7 @@ export default function Home() {
   const [activeId, setActiveId] = useState("home");
   const [navHidden, setNavHidden] = useState(false);
   const [techEpoch, setTechEpoch] = useState(0);
+  const [paletteOpen, setPaletteOpen] = useState(false);
   const prevActiveRef = useRef<string | null>(null);
 
   const scrollToSection = useCallback((id: string) => {
@@ -80,7 +85,15 @@ export default function Home() {
     }
   }, []);
 
-  const goTo = useCallback((id: string) => scrollToSection(id), [scrollToSection]);
+  const goTo = useCallback(
+    (id: string) => {
+      setPaletteOpen(false);
+      scrollToSection(id);
+    },
+    [scrollToSection],
+  );
+
+  const openPalette = useCallback(() => setPaletteOpen(true), []);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -128,6 +141,7 @@ export default function Home() {
       home: ["0.04", "80", "55%"],
       about: ["0.03", "85", "50%"],
       projects: ["0.045", "75", "60%"],
+      build: ["0.04", "78", "57%"],
       technologies: ["0.035", "82", "52%"],
       contact: ["0.05", "70", "65%"],
     };
@@ -247,15 +261,33 @@ export default function Home() {
 
   return (
     <>
-      <Navbar activeId={activeId} onNavigate={goTo} hide={navHidden} />
+      <Navbar
+        activeId={activeId}
+        onNavigate={goTo}
+        hide={navHidden}
+        onOpenPalette={openPalette}
+      />
+      <CommandPalette
+        open={paletteOpen}
+        onOpenChange={setPaletteOpen}
+        onNavigate={goTo}
+      />
+      <SystemHUD activeId={activeId} />
+      <EasterEggs />
       <ScrollProgress containerRef={containerRef} />
       <div className="h-screen overflow-hidden">
         <Hero onScrubContainer={(el) => (containerRef.current = el)} onNavigate={goTo} lenisRef={lenisRef}>
-          <About />
+          <About containerRef={containerRef} />
             <TechIntroGate containerRef={containerRef}>
-              <Technologies key={techEpoch} />
+              <Technologies key={techEpoch} activeId={activeId} />
             </TechIntroGate>
           <Projects containerRef={containerRef} />
+          <BehindTheBuild
+            containerRef={containerRef}
+            activeId={activeId}
+            onNavigate={goTo}
+            onOpenPalette={openPalette}
+          />
           <Contact />
           <Footer onNavigate={goTo} />
         </Hero>

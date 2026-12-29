@@ -11,6 +11,7 @@ type MagneticButtonProps = {
   children: ReactNode;
   className?: string;
   onClick?: (e: MouseEvent<HTMLAnchorElement>) => void;
+  cursorLabel?: string;
 };
 
 export default function MagneticButton({
@@ -20,6 +21,7 @@ export default function MagneticButton({
   children,
   className = "",
   onClick,
+  cursorLabel,
 }: MagneticButtonProps) {
   const ref = useRef<HTMLAnchorElement>(null);
   const x = useMotionValue(0);
@@ -50,6 +52,7 @@ export default function MagneticButton({
       onMouseMove={onMouseMove}
       onMouseLeave={reset}
       onClick={onClick}
+      data-cursor-label={cursorLabel}
       className={`inline-block ${className}`}
     >
       {children}

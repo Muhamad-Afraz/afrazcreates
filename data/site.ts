@@ -1,3 +1,10 @@
+export type ProjectPreviewVariant =
+  | "portfolio"
+  | "cafe"
+  | "event"
+  | "storefront"
+  | "civic";
+
 export type Project = {
   title: string;
   description: string;
@@ -8,6 +15,7 @@ export type Project = {
   code?: string;
   accent: string;
   stack: string[];
+  preview?: ProjectPreviewVariant;
 };
 
 export type TechCategoryId = "frontend" | "backend" | "ai" | "data" | "tools";
@@ -34,7 +42,7 @@ export type SiteData = {
   techStack: TechCategory[];
   projects: Project[];
   showcaseUrl: string;
-  socials: { email: string; instagram: string; github: string; linkedin: string };
+  socials: { email: string; instagram: string; github: string };
 };
 
 export const site: SiteData = {
@@ -49,10 +57,10 @@ export const site: SiteData = {
     "When I'm not coding, you'll find me exploring new tech, experimenting with generative art, or building something just because I can.",
   ],
   stats: [
-    { value: 3, suffix: "+", label: "Projects Built" },
+    { value: 5, suffix: "+", label: "Projects Built" },
     { value: 18, suffix: "+", label: "Tools & Technologies" },
     { value: 3, suffix: "+", label: "Certificates" },
-    { value: 4, suffix: "+", label: "Months of Experience" },
+    { value: 6, suffix: "+", label: "Months of Experience" },
   ],
   techStack: [
     {
@@ -110,7 +118,6 @@ export const site: SiteData = {
     },
   ],
   projects: [
-    // TODO: replace placeholder projects below with real ones (title, description, live URL, code URL)
     {
       title: "My Portfolio",
       description:
@@ -122,6 +129,7 @@ export const site: SiteData = {
       code: "",
       accent: "#a3e635",
       stack: ["nextjs", "typescript", "tailwind"],
+      preview: "portfolio",
     },
     {
       title: "Coffee Shop",
@@ -133,6 +141,7 @@ export const site: SiteData = {
       code: "",
       accent: "#b45309",
       stack: ["react", "typescript", "supabase"],
+      preview: "cafe",
     },
     {
       title: "Nexus 2027",
@@ -145,39 +154,39 @@ export const site: SiteData = {
       code: "",
       accent: "#a78bfa",
       stack: ["nextjs", "langchain", "postgresql"],
+      preview: "event",
     },
     {
-      title: "Project 4",
-      description: "Short description of what this project does and why it was built.",
-      category: "other",
-      tag: "Web App",
-      accent: "#fbbf24",
-      stack: ["nodejs", "express", "supabase"],
-    },
-    {
-      title: "Project 5",
-      description: "Short description of what this project does and why it was built.",
-      category: "other",
-      tag: "Creative",
+      title: "RIAF",
+      description:
+        "A calm, editorial storefront for everyday tech and accessories — a curated catalogue, cart and wishlist, timed offers, and a checkout designed to feel effortless.",
+      category: "business",
+      tag: "E-commerce",
+      status: "live",
+      live: "https://riafstores.vercel.app/",
+      code: "",
       accent: "#fb7185",
-      stack: ["react", "figma", "vercel"],
+      stack: ["nextjs", "typescript", "tailwind"],
+      preview: "storefront",
     },
     {
-      title: "Project 6",
-      description: "Short description of what this project does and why it was built.",
+      title: "PotholeFix",
+      description:
+        "A civic-tech prototype for reporting potholes with a photo and one-tap GPS pin.",
       category: "other",
-      tag: "Creative",
-      accent: "#34d399",
-      stack: ["nextjs", "docker", "git"],
+      tag: "Civic Tech",
+      status: "live",
+      live: "https://phfiller.vercel.app/",
+      code: "",
+      accent: "#38bdf8",
+      stack: ["nextjs", "typescript", "tailwind"],
+      preview: "civic",
     },
   ],
-  // TODO: replace with the URL of your all-projects website
   showcaseUrl: "https://afraz-project-hub.vercel.app/",
   socials: {
     email: "kmafraz12@gmail.com",
     instagram: "https://instagram.com/mr_web_guy",
-    // TODO: update linkedin with a real profile URL
     github: "https://github.com/Muhamad-Afraz",
-    linkedin: "https://linkedin.com/in/your-username",
   },
 };

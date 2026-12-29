@@ -1,4 +1,5 @@
 import Reveal from "./Reveal";
+import ScrambleText from "./ScrambleText";
 
 type SectionHeadingProps = {
   index: string;
@@ -19,7 +20,10 @@ export default function SectionHeading({
         <span className="text-secondary">{index}.</span> {label}
       </p>
       <h2 className="text-3xl font-extrabold sm:text-4xl">
-        {title} <span className="gradient-text">{highlight}</span>
+        <ScrambleText text={title} />{" "}
+        <span className="gradient-text">
+          <ScrambleText text={highlight} />
+        </span>
       </h2>
     </Reveal>
   );

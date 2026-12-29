@@ -7,6 +7,7 @@ import type { MouseEvent, ReactNode, RefObject } from "react";
 import type { Variants } from "framer-motion";
 import type Lenis from "lenis";
 import Typewriter from "./ui/Typewriter";
+import ScrambleText from "./ui/ScrambleText";
 import MagneticButton from "./ui/MagneticButton";
 import Laptop from "./Laptop";
 import { site } from "@/data/site";
@@ -51,7 +52,7 @@ function HeroGrid({
           variants={item}
           className="hero-eyebrow mb-6 font-mono text-sm uppercase tracking-[0.35em] text-primary sm:text-base"
         >
-          Hello, world! I&apos;m
+          <ScrambleText text="Hello, world! I'm" />
         </motion.p>
 
         <motion.h1
@@ -82,6 +83,7 @@ function HeroGrid({
           <MagneticButton
             href="#contact"
             onClick={onContact}
+            cursorLabel="WRITE"
             className="btn-neon rounded-xl px-8 py-3.5 font-semibold"
           >
             Get in touch
@@ -89,6 +91,7 @@ function HeroGrid({
           <MagneticButton
             href="#about"
             onClick={onExplore}
+            cursorLabel="EXPLORE"
             className="btn-neon-2 rounded-xl px-8 py-3.5 font-semibold"
           >
             Explore my work

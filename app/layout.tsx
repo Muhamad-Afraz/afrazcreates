@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import ParticleBackground from "@/components/ParticleBackground";
+import HeroField from "@/components/HeroField";
 import NoiseOverlay from "@/components/NoiseOverlay";
 import CustomCursor from "@/components/CustomCursor";
 import Preloader from "@/components/Preloader";
@@ -51,7 +51,7 @@ export default function RootLayout({
     >
       <body className="flex min-h-full flex-col text-slate-200">
         <Preloader />
-        <ParticleBackground />
+        <HeroField />
         <NoiseOverlay />
         <CustomCursor />
         <main className="relative z-10 flex-1">{children}</main>

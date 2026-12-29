@@ -13,7 +13,7 @@ export default function Contact() {
       value: site.socials.email,
       Icon: MailIcon,
       hover: "hover:border-primary/50",
-      glow: "group-hover:shadow-[0_0_40px_rgba(163,230,53,0.25)]",
+      glow: "info-card-glow",
     },
     {
       href: site.socials.instagram,
@@ -21,7 +21,7 @@ export default function Contact() {
       value: `@${site.socials.instagram.split("/").filter(Boolean).pop()}`,
       Icon: InstagramIcon,
       hover: "hover:border-secondary/50",
-      glow: "group-hover:shadow-[0_0_40px_rgba(132,204,22,0.25)]",
+      glow: "info-card-glow info-card-glow-secondary",
     },
     {
       href: site.socials.github,
@@ -29,14 +29,14 @@ export default function Contact() {
       value: `@${site.socials.github.split("/").filter(Boolean).pop()}`,
       Icon: GithubIcon,
       hover: "hover:border-primary/50",
-      glow: "group-hover:shadow-[0_0_40px_rgba(163,230,53,0.25)]",
+      glow: "info-card-glow",
     },
   ];
 
   return (
     <section id="contact" className="mx-auto max-w-6xl px-6 py-12 sm:py-16">
       <SectionReveal variant="slide-up">
-        <SectionHeading index="05" label="Say hello" title="Get in" highlight="Touch" />
+        <SectionHeading index="06" label="Say hello" title="Get in" highlight="Touch" />
 
         <Reveal>
           <p className="mx-auto max-w-2xl text-center text-lg text-slate-400">
@@ -52,6 +52,7 @@ export default function Contact() {
                 href={channel.href}
                 target={channel.href.startsWith("mailto") ? undefined : "_blank"}
                 rel={channel.href.startsWith("mailto") ? undefined : "noreferrer"}
+                data-cursor-label="OPEN"
                 className="block h-full"
               >
                 <TiltCard

@@ -10,6 +10,7 @@ export default function CustomCursor() {
   const dotRef = useRef<HTMLDivElement>(null);
   const ringRef = useRef<HTMLDivElement>(null);
   const trailRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const labelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!window.matchMedia("(pointer: fine)").matches) return;
@@ -24,6 +25,7 @@ export default function CustomCursor() {
     let running = false;
     let hasMoved = false;
     let lastInteractive: boolean | null = null;
+    let lastLabel = "";
     let lastTrailTime = 0;
     let trailIndex = 0;
     let targetEl: EventTarget | null = null;
@@ -90,7 +92,11 @@ export default function CustomCursor() {
 
       const interactive =
         targetEl instanceof Element &&
-        Boolean(targetEl.closest("a, button, input, textarea, [data-cursor]"));
+        Boolean(
+          targetEl.closest(
+            "a, button, input, textarea, [data-cursor], [data-cursor-label]",
+          ),
+        );
       if (interactive !== lastInteractive) {
         lastInteractive = interactive;
         ringRef.current?.classList.toggle("cursor-active", interactive);
@@ -99,6 +105,22 @@ export default function CustomCursor() {
 
       if (ringRef.current) {
         ringRef.current.style.transform = `translate3d(${rx}px, ${ry}px, 0) scale(${rs})`;
+      }
+
+      const labelEl =
+        targetEl instanceof Element
+          ? targetEl.closest<HTMLElement>("[data-cursor-label]")
+          : null;
+      const label = labelEl?.getAttribute("data-cursor-label")?.trim() ?? "";
+      if (label !== lastLabel) {
+        lastLabel = label;
+        if (labelRef.current) {
+          labelRef.current.textContent = label;
+          labelRef.current.style.opacity = label ? "1" : "0";
+        }
+      }
+      if (label && labelRef.current) {
+        labelRef.current.style.transform = `translate3d(${rx + 26}px, ${ry + 20}px, 0)`;
       }
 
       for (let i = 0; i < TRAIL_LENGTH; i++) {
@@ -149,6 +171,7 @@ export default function CustomCursor() {
   return (
     <div aria-hidden="true">
       <div ref={ringRef} className="cursor-ring" />
+      <div ref={labelRef} className="cursor-label" />
       {Array.from({ length: TRAIL_LENGTH }).map((_, i) => (
         <div
           key={i}

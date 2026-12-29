@@ -1,11 +1,18 @@
 "use client";
 
-import { createContext, useContext, useRef } from "react";
-import type { CSSProperties, MouseEvent, ReactNode, TouchEvent } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+} from "react";
+import type { CSSProperties, ReactNode } from "react";
 import {
   motion,
   useMotionTemplate,
   useMotionValue,
+  useReducedMotion,
   useSpring,
   useTransform,
   type MotionValue,
@@ -30,6 +37,42 @@ type TiltCardProps = {
   style?: CSSProperties;
 };
 
+type Point = { x: number; y: number };
+
+// One shared pointer listener for every tilt card on the page.
+let lastPointer: Point | null = null;
+const pointerListeners = new Set<() => void>();
+let pointerAttached = false;
+
+function handlePointerMove(event: PointerEvent) {
+  lastPointer = { x: event.clientX, y: event.clientY };
+  pointerListeners.forEach((notify) => notify());
+}
+
+function subscribePointer(notify: () => void) {
+  pointerListeners.add(notify);
+  if (!pointerAttached && typeof window !== "undefined") {
+    window.addEventListener("pointermove", handlePointerMove, { passive: true });
+    pointerAttached = true;
+  }
+  return () => {
+    pointerListeners.delete(notify);
+    if (pointerListeners.size === 0 && pointerAttached) {
+      window.removeEventListener("pointermove", handlePointerMove);
+      pointerAttached = false;
+    }
+  };
+}
+
+function getPointer(): Point {
+  // Before any pointer movement, aim from the viewport centre so scrolling
+  // alone already produces a smooth tilt instead of a static card.
+  if (lastPointer) return lastPointer;
+  return { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+}
+
+const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
+
 export default function TiltCard({
   children,
   className = "",
@@ -38,6 +81,9 @@ export default function TiltCard({
   style,
 }: TiltCardProps) {
   const ref = useRef<HTMLDivElement>(null);
+  const rafRef = useRef(0);
+  const visible = useRef(false);
+  const reduced = useReducedMotion();
 
   const px = useMotionValue(0.5);
   const py = useMotionValue(0.5);
@@ -54,42 +100,90 @@ export default function TiltCard({
   const glareX = useTransform(px, [0, 1], [0, 100]);
   const glareY = useTransform(py, [0, 1], [0, 100]);
   const glareBackground = useMotionTemplate`radial-gradient(circle at ${glareX}% ${glareY}%, rgba(255,255,255,0.14), transparent 55%)`;
-
   const glowBackground = useMotionTemplate`radial-gradient(circle at ${glareX}% ${glareY}%, ${spotlight ?? "transparent"}, transparent 42%)`;
 
-  const onMouseMove = (e: MouseEvent<HTMLDivElement>) => {
+  // If the pointer is over the card, track it. Otherwise drive the tilt from
+  // the card's live viewport position, so plain scrolling animates it too.
+  const sync = useCallback(() => {
+    const el = ref.current;
+    if (!el || reduced) return;
+    const rect = el.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return;
+
+    const point = getPointer();
+    const inside =
+      point.x >= rect.left &&
+      point.x <= rect.right &&
+      point.y >= rect.top &&
+      point.y <= rect.bottom;
+
+    if (inside) {
+      px.set(clamp01((point.x - rect.left) / rect.width));
+      py.set(clamp01((point.y - rect.top) / rect.height));
+    } else {
+      const centerY = rect.top + rect.height / 2;
+      px.set(0.5);
+      py.set(clamp01(1 - centerY / window.innerHeight));
+    }
+  }, [px, py, reduced]);
+
+  const stop = useCallback(() => {
+    if (rafRef.current) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = 0;
+    }
+  }, []);
+
+  const start = useCallback(() => {
+    if (rafRef.current || reduced) return;
+    const loop = () => {
+      sync();
+      rafRef.current = requestAnimationFrame(loop);
+    };
+    rafRef.current = requestAnimationFrame(loop);
+  }, [reduced, sync]);
+
+  useEffect(() => {
+    if (reduced) {
+      px.set(0.5);
+      py.set(0.5);
+      return;
+    }
+
     const el = ref.current;
     if (!el) return;
-    const rect = el.getBoundingClientRect();
-    px.set((e.clientX - rect.left) / rect.width);
-    py.set((e.clientY - rect.top) / rect.height);
-  };
 
-  const onMouseLeave = () => {
-    px.set(0.5);
-    py.set(0.5);
-  };
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        visible.current = entry.isIntersecting;
+        if (entry.isIntersecting) {
+          sync();
+          start();
+        } else {
+          stop();
+          px.set(0.5);
+          py.set(0.5);
+        }
+      },
+      { rootMargin: "15% 0px", threshold: 0 },
+    );
 
-  const onTouchMove = (e: TouchEvent<HTMLDivElement>) => {
-    const el = ref.current;
-    if (!el || !e.touches[0]) return;
-    const rect = el.getBoundingClientRect();
-    px.set((e.touches[0].clientX - rect.left) / rect.width);
-    py.set((e.touches[0].clientY - rect.top) / rect.height);
-  };
+    observer.observe(el);
+    const unsubscribe = subscribePointer(() => {
+      if (visible.current) sync();
+    });
+    sync();
 
-  const onTouchEnd = () => {
-    px.set(0.5);
-    py.set(0.5);
-  };
+    return () => {
+      observer.disconnect();
+      unsubscribe();
+      stop();
+    };
+  }, [px, py, reduced, start, stop, sync]);
 
   return (
     <motion.div
       ref={ref}
-      onMouseMove={onMouseMove}
-      onMouseLeave={onMouseLeave}
-      onTouchMove={onTouchMove}
-      onTouchEnd={onTouchEnd}
       style={{
         ...(style ?? {}),
         rotateX,

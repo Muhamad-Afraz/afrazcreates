@@ -47,7 +47,7 @@ export default function ScrollProgress({ containerRef }: ScrollProgressProps) {
     <div
       ref={wrapRef}
       aria-hidden="true"
-      className="pointer-events-none fixed inset-x-0 top-0 z-[100] h-[3px]"
+      className="cinematic-hide pointer-events-none fixed inset-x-0 top-0 z-[100] h-[3px]"
       style={{ opacity: 0, transition: "opacity 0.3s ease" }}
     >
       <div

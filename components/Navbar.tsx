@@ -8,6 +8,7 @@ const links = [
   { id: "about", label: "About" },
   { id: "technologies", label: "Technologies" },
   { id: "projects", label: "Projects" },
+  { id: "build", label: "The Build" },
   { id: "contact", label: "Contact" },
 ];
 
@@ -15,10 +16,12 @@ export default function Navbar({
   activeId,
   onNavigate,
   hide = false,
+  onOpenPalette,
 }: {
   activeId: string;
   onNavigate: (id: string) => void;
   hide?: boolean;
+  onOpenPalette?: () => void;
 }) {
   const [open, setOpen] = useState(false);
 
@@ -27,7 +30,7 @@ export default function Navbar({
       initial={{ opacity: 0, y: -14 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 2.4, duration: 0.6, ease: "easeOut" }}
-      className="fixed inset-x-0 top-0 z-50"
+      className="cinematic-hide fixed inset-x-0 top-0 z-50"
     >
       <motion.div
         animate={{ y: hide ? "-110%" : "0%", opacity: hide ? 0 : 1 }}
@@ -44,6 +47,7 @@ export default function Navbar({
             e.preventDefault();
             onNavigate("home");
           }}
+          data-cursor-label="TOP"
           className="group flex items-center gap-2.5"
         >
           <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-secondary font-mono text-sm font-black text-white shadow-[0_0_14px_rgba(163,230,53,0.45)] transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105">
@@ -62,6 +66,7 @@ export default function Navbar({
               e.preventDefault();
               onNavigate("home");
             }}
+            data-cursor-label="GO"
             className={`nav-link transition-colors hover:text-white ${
               activeId === "home" ? "text-white" : ""
             }`}
@@ -77,6 +82,7 @@ export default function Navbar({
                 e.preventDefault();
                 onNavigate(link.id);
               }}
+              data-cursor-label="GO"
               className={`nav-link transition-colors hover:text-white ${
                 activeId === link.id ? "text-white" : ""
               }`}
@@ -88,6 +94,16 @@ export default function Navbar({
         </nav>
 
         <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={onOpenPalette}
+            data-cursor-label="OPEN"
+            aria-label="Open command palette"
+            className="hidden items-center gap-1 rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1.5 font-mono text-[11px] text-slate-400 transition-colors hover:border-primary/40 hover:text-primary sm:flex"
+          >
+            <span>⌘</span>
+            <span>K</span>
+          </button>
           <button
             type="button"
             onClick={() => setOpen((v) => !v)}
@@ -143,6 +159,18 @@ export default function Navbar({
                   {link.label}
                 </a>
               ))}
+              <button
+                type="button"
+                onClick={() => {
+                  onOpenPalette?.();
+                  setOpen(false);
+                }}
+                data-cursor-label="OPEN"
+                className="mt-1 flex items-center justify-between rounded-lg border border-primary/20 bg-primary/[0.06] px-3 py-3 font-mono text-sm text-primary transition-colors hover:bg-primary/[0.12]"
+              >
+                <span>⌘K — Command palette</span>
+                <span className="text-xs opacity-60">OPEN</span>
+              </button>
             </div>
           </motion.nav>
         )}

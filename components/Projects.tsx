@@ -11,6 +11,7 @@ import {
 import type { Project } from "@/data/site";
 import { site } from "@/data/site";
 import TiltCard, { useTiltValues } from "./ui/TiltCard";
+import ProjectPreview from "./ui/ProjectPreview";
 import SectionHeading from "./ui/SectionHeading";
 import { ArrowUpRightIcon } from "./icons";
 import { hexAlpha, techIcons } from "./technologies/icons";
@@ -44,7 +45,7 @@ function StatusBadge({ project }: { project: Project }) {
 
 function StackChips({ project }: { project: Project }) {
   return (
-    <ul className="pc-chips mt-4 flex flex-wrap gap-2 sm:mt-6">
+    <ul className="pc-chips mt-4 flex flex-wrap gap-2 sm:mt-5">
       {project.stack.map((key) => {
         const Icon = techIcons[key];
         if (!Icon) return null;
@@ -102,7 +103,7 @@ function ProjectPanel({
   tiltMax?: number;
 }) {
   return (
-    <div data-cursor className={`pc-panel shrink-0 ${className}`}>
+    <div data-cursor data-cursor-label="VIEW" className={`pc-panel shrink-0 ${className}`}>
       <TiltCard
         max={tiltMax}
         spotlight={hexAlpha(project.accent, 0.28)}
@@ -127,37 +128,46 @@ function ProjectPanel({
             {String(index + 1).padStart(2, "0")}
           </span>
           <h3
-            className={`pc-title card-title-shimmer mt-2 font-bold sm:mt-5 ${
+            className={`pc-title card-title-shimmer mt-2 font-bold sm:mt-3 ${
               flagship ? "text-xl sm:text-4xl" : "text-xl sm:text-3xl"
             }`}
           >
             {project.title}
           </h3>
-          <p className="pc-desc mt-2 flex-1 text-[13px] leading-snug text-slate-400 sm:mt-4 sm:text-base sm:leading-relaxed">
+          <p className="pc-desc mt-2 line-clamp-3 text-[13px] leading-snug text-slate-400 sm:mt-4 sm:line-clamp-4 sm:text-base sm:leading-relaxed">
             {project.description}
           </p>
 
-          <StackChips project={project} />
+          {/* Everything below flexes only into the space left by the text.
+              The footer is shrink-0, so it is identical and never clipped. */}
+          <div className="pc-lower mt-auto flex shrink-0 flex-col">
+            <StackChips project={project} />
 
-          <div className="pc-footer mt-4 flex items-center justify-between gap-4 border-t border-white/10 pt-3 sm:mt-7 sm:pt-5">
-            {project.status ? (
-              <StatusBadge project={project} />
-            ) : (
-              <span />
+            {project.preview && (
+              <ProjectPreview variant={project.preview} accent={project.accent} />
             )}
-            {project.live && (
-              <a
-                href={project.live}
-                target="_blank"
-                rel="noreferrer"
-                onClick={(e) => e.stopPropagation()}
-                style={{ color: project.accent }}
-                className="pc-link group/link inline-flex items-center text-sm font-semibold transition-transform duration-200 hover:-translate-y-0.5"
-              >
-                <ArrowUpRightIcon className="mr-0 h-4 w-4 -translate-x-1 opacity-0 transition-all duration-300 group-hover/link:mr-1 group-hover/link:translate-x-0 group-hover/link:opacity-100" />
-                Visit site
-              </a>
-            )}
+
+            <div className="pc-footer mt-4 flex shrink-0 items-center justify-between gap-4 border-t border-white/10 pt-3 sm:mt-5 sm:pt-5">
+              {project.status ? (
+                <StatusBadge project={project} />
+              ) : (
+                <span />
+              )}
+              {project.live && (
+                <a
+                  href={project.live}
+                  target="_blank"
+                  rel="noreferrer"
+                  onClick={(e) => e.stopPropagation()}
+                  data-cursor-label="VISIT"
+                  style={{ color: project.accent }}
+                  className="pc-link group/link inline-flex items-center text-sm font-semibold transition-transform duration-200 hover:-translate-y-0.5"
+                >
+                  <ArrowUpRightIcon className="mr-0 h-4 w-4 -translate-x-1 opacity-0 transition-all duration-300 group-hover/link:mr-1 group-hover/link:translate-x-0 group-hover/link:opacity-100" />
+                  Visit site
+                </a>
+              )}
+            </div>
           </div>
         </div>
       </TiltCard>
@@ -172,6 +182,7 @@ function ViewAllCard({ className = "" }: { className?: string }) {
       target="_blank"
       rel="noreferrer"
       data-cursor
+      data-cursor-label="OPEN"
       aria-label="View all projects on my showcase site"
       className={`pc-all group relative flex shrink-0 flex-col items-center justify-center gap-4 rounded-2xl border border-dashed border-primary/30 bg-primary/[0.04] p-6 text-center transition-colors duration-300 hover:border-primary/60 hover:bg-primary/[0.08] sm:gap-6 sm:p-8 ${className}`}
     >
@@ -312,7 +323,7 @@ export default function Projects({
   return (
     <section id="projects" className="relative">
       <div ref={wrapRef}>
-        <div className="pc-stage sticky top-0 flex h-svh flex-col justify-center overflow-hidden pt-14 pb-6 sm:pt-44 sm:pb-10">
+        <div className="pc-stage sticky top-0 flex h-svh flex-col justify-center overflow-hidden pt-14 pb-6 sm:pt-36 sm:pb-8">
           <header className="mx-auto w-full max-w-6xl px-6">
             <SectionHeading index="04" label="Things I've built" title="Featured" highlight="Projects" />
           </header>
@@ -329,12 +340,12 @@ export default function Projects({
                 index={i}
                 flagship={i === 0}
                 tiltMax={coarsePointer ? 0 : 7}
-                className={`h-auto w-[min(72vw,320px)] sm:h-[52svh] sm:min-h-[400px] ${
+                className={`h-auto w-[min(72vw,320px)] sm:h-[56svh] sm:min-h-[420px] ${
                   i === 0 ? "lg:w-[550px]" : "lg:w-[465px]"
                 }`}
               />
             ))}
-            <ViewAllCard className="min-h-[300px] w-[min(72vw,320px)] py-10 sm:h-[52svh] sm:min-h-[400px] sm:py-0 lg:w-[420px]" />
+            <ViewAllCard className="min-h-[300px] w-[min(72vw,320px)] py-10 sm:h-[56svh] sm:min-h-[420px] sm:py-0 lg:w-[420px]" />
           </div>
 
           <div className="mx-auto mt-6 flex w-full max-w-6xl items-center gap-5 px-6 sm:mt-12">
